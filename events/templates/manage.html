@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div>
+    <h3 class="mb-1">{{ event.name }} <span class="badge bg-secondary fs-6">{{ event.get_status_display }}</span></h3>
+    {% if event.status != "draft" %}<a href="{% url 'public_event' event.slug %}" target="_blank">Public link: /event/{{ event.slug }}/</a>{% endif %}
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'event_edit' event.pk %}">Edit details &amp; style</a>
+    <a class="btn btn-outline-secondary btn-sm" target="_blank" href="{% url 'preview' event.pk %}">Preview page</a>
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'participants' event.pk %}">Participants</a>
+    <form method="post" action="{% url 'set_status' event.pk %}">{% csrf_token %}
+      <input type="hidden" name="status" value="{% if event.status != 'published' %}published{% else %}closed{% endif %}">
+      <button class="btn btn-success btn-sm">{% if event.status != 'published' %}Publish{% else %}Close registrations{% endif %}</button>
+    </form>
+    {% if event.status != "draft" %}
+    <form method="post" action="{% url 'set_status' event.pk %}">{% csrf_token %}
+      <input type="hidden" name="status" value="draft"><button class="btn btn-warning btn-sm">Unpublish</button>
+    </form>{% endif %}
+    <form method="post" action="{% url 'event_delete' event.pk %}" onsubmit="return confirm('Delete this event and all registrations?')">{% csrf_token %}
+      <button class="btn btn-danger btn-sm">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6"><div class="card text-center"><div class="card-body"><div class="display-6">{{ event.registrations.count }}</div>Registrations</div></div></div>
+  <div class="col-6"><div class="card text-center"><div class="card-body"><div class="display-6">{{ event.seats_left }}</div>Seats remaining</div></div></div>
+</div>
+
+<div class="d-flex justify-content-between"><h5>Ticket categories</h5><a class="btn btn-sm btn-primary" href="{% url 'child_add' event.pk 'ticket' %}">+ Add</a></div>
+<table class="table table-sm bg-white mb-4">
+  <tr><th>Name</th><th>Seats</th><th>Registered</th><th>Left</th><th></th></tr>
+  {% for t in tickets %}<tr><td>{{ t.name }}</td><td>{{ t.quantity }}</td><td>{{ t.n }}</td><td>{{ t.seats_left }}</td>
+    <td class="text-end"><a href="{% url 'child_edit' event.pk 'ticket' t.pk %}">Edit</a>
+      <form class="d-inline" method="post" action="{% url 'child_delete' event.pk 'ticket' t.pk %}" onsubmit="return confirm('Delete?')">{% csrf_token %}<button class="btn btn-link btn-sm p-0 text-danger">Delete</button></form></td></tr>
+  {% empty %}<tr><td colspan="5" class="text-muted">Add at least one ticket category to open registrations.</td></tr>{% endfor %}
+</table>
+
+<div class="d-flex justify-content-between"><h5>Landing page sections</h5><a class="btn btn-sm btn-primary" href="{% url 'child_add' event.pk 'section' %}">+ Add</a></div>
+<table class="table table-sm bg-white mb-4">
+  {% for s in sections %}<tr><td>{{ s.heading|default:s.get_kind_display }}</td>
+    <td class="text-end text-nowrap">
+      <form class="d-inline" method="post" action="{% url 'child_move' event.pk 'section' s.pk 'up' %}">{% csrf_token %}<button class="btn btn-sm btn-light">▲</button></form>
+      <form class="d-inline" method="post" action="{% url 'child_move' event.pk 'section' s.pk 'down' %}">{% csrf_token %}<button class="btn btn-sm btn-light">▼</button></form>
+      <a href="{% url 'child_edit' event.pk 'section' s.pk %}">Edit</a>
+      <form class="d-inline" method="post" action="{% url 'child_delete' event.pk 'section' s.pk %}" onsubmit="return confirm('Delete?')">{% csrf_token %}<button class="btn btn-link btn-sm p-0 text-danger">Delete</button></form>
+    </td></tr>
+  {% empty %}<tr><td class="text-muted">No sections yet (About, Schedule, Speakers, Sponsors, Venue, FAQs, Contact).</td></tr>{% endfor %}
+</table>
+
+<div class="d-flex justify-content-between"><h5>Registration form fields</h5><a class="btn btn-sm btn-primary" href="{% url 'child_add' event.pk 'field' %}">+ Add</a></div>
+<p class="small text-muted">Name, email, phone and ticket category are always collected. Add anything extra here.</p>
+<table class="table table-sm bg-white">
+  {% for f in fields %}<tr><td>{{ f.label }} <small class="text-muted">({{ f.get_field_type_display }}{% if f.required %}, required{% endif %})</small></td>
+    <td class="text-end text-nowrap">
+      <form class="d-inline" method="post" action="{% url 'child_move' event.pk 'field' f.pk 'up' %}">{% csrf_token %}<button class="btn btn-sm btn-light">▲</button></form>
+      <form class="d-inline" method="post" action="{% url 'child_move' event.pk 'field' f.pk 'down' %}">{% csrf_token %}<button class="btn btn-sm btn-light">▼</button></form>
+      <a href="{% url 'child_edit' event.pk 'field' f.pk %}">Edit</a>
+      <form class="d-inline" method="post" action="{% url 'child_delete' event.pk 'field' f.pk %}" onsubmit="return confirm('Delete?')">{% csrf_token %}<button class="btn btn-link btn-sm p-0 text-danger">Delete</button></form>
+    </td></tr>
+  {% empty %}<tr><td class="text-muted">No extra fields.</td></tr>{% endfor %}
+</table>
+{% endblock %}

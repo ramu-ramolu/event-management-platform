@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="mb-0">{{ request.user.organization.name }}</h3>
+  <a class="btn btn-primary" href="{% url 'event_create' %}">+ Create event</a>
+</div>
+<div class="row g-3 mb-4">
+  {% for label, value in stats %}
+  <div class="col-md-4"><div class="card text-center"><div class="card-body">
+    <div class="display-6">{{ value }}</div>{{ label }}</div></div></div>
+  {% endfor %}
+</div>
+<div class="row g-4">
+  <div class="col-lg-6"><h5>Upcoming events</h5>{% include "_events.html" with items=upcoming empty="No upcoming events yet. Create your first one!" %}</div>
+  <div class="col-lg-6"><h5>Past events</h5>{% include "_events.html" with items=past empty="No past events." %}</div>
+</div>
+<h5 class="mt-4">Recent registrations</h5>
+<div class="table-responsive"><table class="table table-sm bg-white">
+  <tr><th>Name</th><th>Event</th><th>Ticket</th><th>When</th></tr>
+  {% for r in recent %}<tr><td>{{ r.name }}</td><td>{{ r.event.name }}</td><td>{{ r.ticket.name }}</td><td>{{ r.created_at|date:"d M, H:i" }}</td></tr>
+  {% empty %}<tr><td colspan="4" class="text-muted">No registrations yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

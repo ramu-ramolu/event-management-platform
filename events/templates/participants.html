@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<a href="{% url 'manage' event.pk %}">&larr; {{ event.name }}</a>
+<h4 class="mt-2">Participants ({{ regs|length }})</h4>
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-4"><input class="form-control" name="q" placeholder="Search name, email, phone" value="{{ request.GET.q }}"></div>
+  <div class="col-md-2"><select class="form-select" name="ticket"><option value="">All tickets</option>
+    {% for t in tickets %}<option value="{{ t.pk }}" {% if request.GET.ticket == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="from" value="{{ request.GET.from }}"></div>
+  <div class="col-md-2"><input class="form-control" type="date" name="to" value="{{ request.GET.to }}"></div>
+  <div class="col-md-2 d-flex gap-1"><button class="btn btn-primary">Filter</button>
+    <a class="btn btn-outline-success" href="?{{ request.GET.urlencode }}{% if request.GET %}&{% endif %}export=1">CSV</a></div>
+</form>
+<div class="table-responsive"><table class="table table-sm bg-white">
+  <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Ticket</th><th>Date</th><th>Details</th></tr>
+  {% for r in regs %}<tr><td>{{ r.reg_id }}</td><td>{{ r.name }}</td><td>{{ r.email }}</td><td>{{ r.phone }}</td>
+    <td>{{ r.ticket.name }}</td><td>{{ r.created_at|date:"d M Y H:i" }}</td>
+    <td><details><summary>View</summary>{% for k, v in r.data.items %}<div><b>{{ k }}:</b> {{ v|default_if_none:'' }}</div>{% empty %}<em>none</em>{% endfor %}</details></td></tr>
+  {% empty %}<tr><td colspan="7" class="text-muted">No participants match.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

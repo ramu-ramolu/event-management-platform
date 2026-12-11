@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block nav %}{% endblock %}
+{% block content %}
+<div class="card mx-auto text-center" style="max-width: 520px"><div class="card-body">
+  <h3 class="text-success">Registration confirmed &#10003;</h3>
+  <p>Thank you, <b>{{ reg.name }}</b>! A confirmation email was sent to {{ reg.email }}.</p>
+  <div class="display-6">{{ reg.reg_id }}</div>
+  <p class="text-muted">Keep this registration ID.<br>{{ event.name }} &middot; {{ reg.ticket.name }} &middot; {{ event.date|date:"d M Y" }}</p>
+  <a href="{% url 'public_event' event.slug %}">Back to event page</a>
+</div></div>
+{% endblock %}

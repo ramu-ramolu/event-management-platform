@@ -1,0 +1,8 @@
+<div class="list-group">
+  {% for e in items %}
+  <a class="list-group-item list-group-item-action d-flex justify-content-between" href="{% url 'manage' e.pk %}">
+    <span>{{ e.name }} <small class="text-muted">{{ e.date }}</small></span>
+    <span class="badge bg-secondary align-self-center">{{ e.get_status_display }}</span>
+  </a>
+  {% empty %}<div class="list-group-item text-muted">{{ empty }}</div>{% endfor %}
+</div>

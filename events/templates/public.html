@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ event.name }}{% endblock %}
+{% block nav %}{% if preview %}<div class="bg-warning text-center py-2">Preview mode &mdash; <a href="{% url 'manage' event.pk %}">back to dashboard</a></div>{% endif %}{% endblock %}
+{% block content %}
+<style>.page-title, .sec-title { color: var(--c); } .sec-title { border-bottom: 2px solid var(--c); padding-bottom: .25rem; }</style>
+<div style="--c: {{ event.theme_color }}; font-family: {{ event.font }}">
+  {% if event.banner %}<img src="{{ event.banner.url }}" class="w-100 rounded mb-3" style="max-height:320px;object-fit:cover" alt="">{% endif %}
+  <div class="d-flex align-items-center gap-3 mb-4">
+    {% if event.logo %}<img src="{{ event.logo.url }}" height="64" alt="">{% endif %}
+    <div>
+      <h1 class="h2 page-title mb-1">{{ event.name }}</h1>
+      <div class="text-muted">{{ event.date|date:"D, d M Y" }} &middot; {{ event.start_time|time:"H:i" }}&ndash;{{ event.end_time|time:"H:i" }}
+        &middot; {{ event.venue }} ({% if event.is_online %}Online{% else %}In person{% endif %})</div>
+    </div>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <p>{{ event.description|linebreaksbr }}</p>
+      {% for s in event.sections.all %}
+      <section class="mb-4">
+        <h2 class="h4 sec-title">{{ s.heading|default:s.get_kind_display }}</h2>
+        {% if s.image %}<img src="{{ s.image.url }}" class="img-fluid rounded mb-2" alt="">{% endif %}
+        <p>{{ s.content|linebreaksbr }}</p>
+      </section>
+      {% endfor %}
+      <p class="text-muted">Organized by {{ event.organizer }} &middot; {{ event.contact_email }}{% if event.contact_phone %} &middot; {{ event.contact_phone }}{% endif %}</p>
+    </div>
+    <div class="col-lg-5"><div class="card"><div class="card-body">
+      <h2 class="h5">Register</h2>
+      <p>Seats remaining: <b>{{ event.seats_left }}</b></p>
+      {% if event.is_open or preview %}
+        {% if preview %}<div class="alert alert-info">Preview &mdash; submitting is disabled.</div>{% endif %}
+        <form method="post" class="form-wrap">{% csrf_token %}{{ form.as_div }}
+          <button class="btn text-white w-100" style="background: var(--c)" {% if preview %}disabled{% endif %}>Register (free)</button>
+        </form>
+      {% else %}<div class="alert alert-secondary mb-0">Registrations are closed.</div>{% endif %}
+    </div></div></div>
+  </div>
+</div>
+{% endblock %}
