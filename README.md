@@ -24,6 +24,9 @@ set SMTP values in `.env` for real mail (Mailtrap sandbox is fine).
 
 ## Test credentials
 Sign up through `/signup/` (any email + password). Admin: the superuser you created at `/admin/`.
+- Email: demoexample@gmail.com
+- Password: Demo@123
+Admin panel (bonus, `/admin/`): create your own admin with `python manage.py createsuperuser`.
 
 ## Flow
 ```mermaid
